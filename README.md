@@ -1,12 +1,13 @@
 # Recipe-only Debian packaging
 
-`new_recipe/` is a packaging-only Git repository for SG2002
-U-Boot/OpenSBI distroboot firmware packages.
+This is a packaging-only Git repository for SG2002 U-Boot/OpenSBI distroboot
+firmware packages.
 
 The source package currently builds:
 
 - `u-boot-sg2002-milkv-duo256m-distroboot`
 - `u-boot-sg2002-licheerv-nano-distroboot`
+- `u-boot-sg2002-nanokvm-pcie-distroboot`
 
 Each binary package stages its board-specific `fip.bin` under
 `/usr/lib/u-boot/<board>/`, copies it into `/boot/firmware/fip.bin` from
@@ -18,32 +19,33 @@ resolving to the correct board DTB.
 
 **Branch model**
 
-- `master`: recipe-only branch. CI builds artifacts only.
-- `latest-recipe`: recipe-only branch. CI builds, regenerates the published
-  `gbp` branches, pushes them back to GitHub, and publishes `.deb` files to
-  `deb-s3`.
-- `latest`: generated build branch with unpacked upstream sources plus
-  `debian/`.
-- `upstream/latest`: imported upstream source branch for `gbp`.
-- `pristine-tar`: `pristine-tar` metadata.
+`main` is the only branch. It contains the Debian recipe, not the upstream
+source tree. CI creates a temporary worktree, imports the upstream U-Boot and
+OpenSBI tarballs with `uscan` + `gbp import-orig`, and builds there. The
+temporary `ci/build` and `ci/upstream` branches and `ci/upstream/*` tags exist
+only in the CI checkout and are never pushed.
 
-The recipe branches intentionally do not contain the upstream source tree. The
-generated `latest` branch is reconstructed by CI with `uscan` and
-`gbp import-orig`, or by reapplying `debian/` onto the existing imported
-upstream branch when the upstream version has not changed.
+Publishing is manual. The `publish` workflow has only a `workflow_dispatch`
+trigger: it rebuilds `main`, signs the repository metadata, and uploads the
+built packages to `deb-s3`. There is no automatic publish branch and no CI
+concurrency lock.
+
+Both workflows call the shared `slopization/debian-ci` workflow. The build
+implementation is not stored in this repository.
 
 **Local build flow**
 
 ```sh
-cd /root/uboot/new_recipe
-git fetch github latest upstream/latest pristine-tar --tags || true
-git worktree add ../latest-build github/master
-cd ../latest-build
+git worktree add -B ci/build ../build HEAD
+cd ../build
 version=$(dpkg-parsechangelog --show-field Version | sed 's/-[^-]*$//')
 uscan --check-dirname-level 0 --download-current-version --rename --destdir ..
-gbp import-orig --no-interactive --debian-branch=latest \
-  --upstream-branch=upstream/latest --upstream-version "$version" \
+gbp import-orig --no-interactive --no-pristine-tar \
+  --debian-branch=ci/build --upstream-branch=ci/upstream \
+  --upstream-tag='ci/upstream/%(version)s' \
+  --upstream-version "$version" \
   ../u-boot-sg2002-milkv-duo256m-distroboot_${version}.orig.tar.xz
+dpkg-source -b .
 dpkg-buildpackage -us -uc -b
 ```
 
@@ -94,17 +96,19 @@ Then configure GitHub as follows:
 - repo secret `DEB_REPO_SIGNING_PASSPHRASE`: set it only if the private key is
   passphrase protected.
 
-When signing is enabled, the `latest-recipe` workflow also exports
+When signing is enabled, the `publish` workflow also exports
 `repository-signing-key.asc` and `repository-signing-key.gpg` into the uploaded
 build artifact so clients can install the public key.
 
-`ci/run-sbuild.sh` will refresh the Debian archive keyring from the official
-Debian package pool when bootstrapping a Debian mirror, and you can override
-that with `SBUILD_KEYRING=/path/to/keyring.gpg` if you need a custom mirror.
+The shared CI's sbuild step refreshes the Debian archive keyring from the
+official Debian package pool when bootstrapping a Debian mirror, and you can
+override that with `SBUILD_KEYRING=/path/to/keyring.gpg` if you need a custom
+mirror.
 
 Publish defaults:
 
-- repository locking is enabled by default
+- `deb-s3`'s own repository lock is controlled by `DEB_S3_LOCK`; this is an
+  upload consistency lock, not a CI publish gate
 - old package versions are removed from manifests by default
 - dangling old `.deb` objects are cleaned from the bucket by default
 - set `DEB_S3_PRESERVE_VERSIONS=1` to keep old versions
@@ -112,13 +116,12 @@ Publish defaults:
 
 When using a custom S3 endpoint such as Cloudflare R2:
 
-- `ci/publish-deb-s3.sh` defaults to `--visibility nil` unless you explicitly
+- the shared publish script defaults to `--visibility nil` unless you explicitly
   set `DEB_S3_VISIBILITY`, because R2 does not support S3 ACL headers.
-- `ci/publish-deb-s3.sh` skips `deb-s3 --lock` by default unless you explicitly
-  set `DEB_S3_LOCK=1`, because `deb-s3`'s lock protocol is not consistently
-  supported by S3-compatible providers.
-- `ci/publish-deb-s3.sh` unsets `AWS_SESSION_TOKEN` by default for custom
+- the shared publish script skips `deb-s3 --lock` by default unless you
+  explicitly set `DEB_S3_LOCK=1`, because `deb-s3`'s lock protocol is not
+  consistently supported by S3-compatible providers.
+- the shared publish script unsets `AWS_SESSION_TOKEN` by default for custom
   endpoints, because providers such as R2 usually expect only access key and
   secret key. Set `DEB_S3_USE_SESSION_TOKEN=1` only if your endpoint requires it.
-- `.github/workflows/latest-recipe.yml` uses workflow `concurrency` so publish
-  jobs still run one at a time.
+- the `publish` workflow is manual and defines no CI concurrency lock.
