@@ -1,3 +1,12 @@
+u-boot-sg2002-milkv-duo256m-distroboot (2026.04+~1.8.1-20) unstable; urgency=medium
+
+  * Split source and packaging: consume one source snapshot with vendored
+    OpenSBI and firmware inputs; move all board/firmware patches to source Git.
+  * Preserve all three board packages and FIP artifacts; keep component
+    versions independent of CI snapshot version suffixes.
+
+ -- Packaging Maintainer <maintainer@example.com>  Sat, 18 Jul 2026 05:00:00 +0900
+
 u-boot-sg2002-milkv-duo256m-distroboot (2026.04+~1.8.1-19) unstable; urgency=medium
 
   * Enable board_init for the SG2002 NanoKVM PCIe flavor so the packaged

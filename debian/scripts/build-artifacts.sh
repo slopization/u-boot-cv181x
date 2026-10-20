@@ -138,12 +138,12 @@ make -C "$source_dir" \
 	CROSS_COMPILE="$cross_compile" \
 	-j"$jobs"
 
-python3 "$source_dir/debian/tools/fiptool" \
-	--fsbl "$source_dir/debian/assets/cv181x.bin" \
-	--ddr_param "$source_dir/debian/assets/ddr_param.bin" \
+python3 "$source_dir/firmware/tools/fiptool" \
+	--fsbl "$source_dir/firmware/assets/cv181x.bin" \
+	--ddr_param "$source_dir/firmware/assets/ddr_param.bin" \
 	--opensbi "$opensbi_bin" \
 	--uboot "$uboot_build/u-boot.bin" \
-	--rtos "$source_dir/debian/assets/cvirtos.bin" \
+	--rtos "$source_dir/firmware/assets/cvirtos.bin" \
 	"$work_out/fip.bin"
 
 install -m0644 "$uboot_build/u-boot.bin" "$work_out/u-boot.bin"

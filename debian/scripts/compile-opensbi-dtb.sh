@@ -32,7 +32,7 @@ if [[ -z "$source_dir" || -z "$board_name" || -z "$output" ]]; then
 fi
 
 tmp_dts="${output}.tmp.dts"
-board_dir="$source_dir/debian/board"
+board_dir="$source_dir/firmware/board"
 kernel_dir="$board_dir/kernel-upstream"
 dts_dir="$kernel_dir/arch/riscv/boot/dts/sophgo"
 include_dir="$kernel_dir/include"

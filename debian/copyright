@@ -6,11 +6,11 @@ Files: debian/*
 Copyright: 2026 Packaging Maintainer <maintainer@example.com>
 License: GPL-2.0-or-later
 
-Files: debian/tools/fiptool
+Files: firmware/tools/fiptool
 Copyright: 2024 Kongyang Liu <seashell11234455@gmail.com>
 License: BSD-2-Clause
 
-Files: debian/assets/*
+Files: firmware/assets/*
 Copyright: unknown
 License: binary-blob-license-unknown
 Comment:

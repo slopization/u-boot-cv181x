@@ -1,40 +1,29 @@
-This repository keeps only the Debian packaging recipe on the single `main`
-branch. It has no upstream source branches and no generated branches.
+Source and recipe are separate Git repositories.
 
-CI creates a temporary worktree from the recipe, downloads the matching U-Boot
-and OpenSBI tarballs with `uscan`, imports them with `gbp import-orig`, builds
-the source package, and builds the binaries in `sbuild`. The temporary
-`ci/build` and `ci/upstream` branches and `ci/upstream/*` tags exist only in
-the CI checkout and are never pushed.
+Source: intended https://github.com/slopization/u-boot-cv181x.git, master
+Initial source commit: 72a958c09b5d16aaa7f7de1ae89d944a51af27ca
+Recipe: intended https://github.com/slopization/u-boot-cv181x-debian.git, main
 
-To reproduce the build locally:
+The source was recovered from the existing local upstream import
+3a06acc694a90fafb5e28b61d2c733920f3996d7, retaining the recipe history.
+U-Boot v2026.04 is at the source root and OpenSBI v1.8.1 is vendored under
+opensbi/. Board DTS inputs, Linux DTS/header subset, fiptool and vendor blobs
+are under firmware/. See the source README.md for provenance and license caveats.
 
-  git worktree add -B ci/build ../build HEAD
-  cd ../build
-  version=$(dpkg-parsechangelog --show-field Version | sed 's/-[^-]*$//')
-  uscan --check-dirname-level 0 --download-current-version --rename --destdir ..
-  gbp import-orig --no-interactive --no-pristine-tar \
-    --debian-branch=ci/build --upstream-branch=ci/upstream \
-    --upstream-tag='ci/upstream/%(version)s' \
-    --upstream-version "$version" \
-    ../u-boot-sg2002-milkv-duo256m-distroboot_${version}.orig.tar.xz
-  dpkg-source -b .
-  dpkg-buildpackage -us -uc -b
+All eight previous quilt patches are source-level firmware behavior and now
+have separate source commits. There are no Debian-only source patches currently.
+Keep any future Debian-only patches in debian/patches and use dpkg-source
+--commit; source format remains 3.0 (quilt).
 
-`uscan` downloads the `opensbi` component as well because of the `component`
-entry in `debian/gbp.conf`.
+Build with one source archive, not separate U-Boot/OpenSBI orig components.
+The shared debian-ci prepare-source-tree.sh helper archives the committed source,
+creates one orig.tar.xz, overlays this debian/ directory and generates a snapshot
+changelog only in the disposable build tree. Run dpkg-source -b there; source
+and recipe checkout contents remain unchanged. The top-level README documents
+the local command. debian/watch is advisory and is not used to acquire build
+inputs. No remote was created or mutated by the split.
 
-Patches are stored in `debian/patches` because the source format is
-`3.0 (quilt)`. Update them from the imported source tree and record the result
-with:
-
-  dpkg-source --commit
-
-The source package currently builds separate board packages for the Milk-V Duo
-256M, the Sipeed LicheeRV Nano, and the NanoKVM PCIe board. Each binary package
-installs its own board-specific `u-boot-menu` fragment under
-`/usr/share/u-boot-menu/conf.d/` so Debian's extlinux generation uses generic
-kernel `fdtdir` entries while U-Boot selects the correct board DTB via its
-per-defconfig `fdtfile` environment variable. The package stages `fip.bin`
-under `/usr/lib/u-boot/<board>/` and copies it into `/boot/firmware/fip.bin`
-from postinst.
+The three board packages, artifacts, install paths, u-boot-menu configuration
+and postinst behavior are preserved. Binary package compilation still requires
+the recipe's build dependencies and riscv64 cross-toolchain; source archive
+validation does not require an sbuild or firmware build.
