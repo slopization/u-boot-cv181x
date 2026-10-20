@@ -1,0 +1,15 @@
+name: build
+on:
+  push:
+    branches: [master]
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: slopization/debian-ci/.github/workflows/package.yml@v2
+    with:
+      recipe-repository: slopization/u-boot-cv181x-debian
+      recipe-sha: a712dd2b39e0b02d32beab41d7b8ef9c48b139f8
+      suite: trixie

@@ -2,7 +2,8 @@
 
 Source-only repository intended for `slopization/u-boot-cv181x`, branch `master`.
 Debian packaging lives separately in `slopization/u-boot-cv181x-debian`.
-There is no `debian/`, no submodule, and no downstream CI workflow here.
+There is no `debian/` or submodule here. Build and manual-publish callers live
+here and pin the separate recipe by its full commit SHA.
 
 ## Source provenance and layout
 
@@ -40,5 +41,9 @@ Nano and NanoKVM PCIe. Outputs remain `fip.bin`, `u-boot.bin`,
 `fw_dynamic.bin`, board OpenSBI DTB and `build.env`; installation and
 `/boot/firmware/fip.bin` postinst handling belong to the recipe.
 
-No remote was configured or changed and no repository was published by the
-local split. Future CI callers can pin the separate recipe by full commit SHA.
+Pushes to `master` and version tags build artifacts only. Publishing is a
+separate manual workflow selecting a successful build artifact, without rebuilding.
+No remote was configured and nothing was published by the local split. The
+shared CI `v2` release and source repository must be published before remote CI
+can run. Source-package creation/extraction passed locally; firmware compilation
+still needs the recipe's cross-toolchain, device-tree compiler, and other dependencies.

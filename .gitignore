@@ -62,6 +62,7 @@ fit-dtb.blob*
 !.clang-format
 !.get_maintainer.*
 !.gitattributes
+!/.github/
 !.gitignore
 !.mailmap
 
