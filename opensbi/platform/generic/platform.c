@@ -73,6 +73,11 @@ static u32 generic_hart_index2id[SBI_HARTMASK_MAX_BITS] = { 0 };
 
 static DECLARE_BITMAP(generic_coldboot_harts, SBI_HARTMASK_MAX_BITS);
 
+static bool sophgo_sg2002_single_fw_region(void)
+{
+	return true;
+}
+
 /*
  * The fw_platform_coldboot_harts_init() function is called by fw_platform_init()
  * function to initialize the cold boot harts allowed by the generic platform
@@ -153,6 +158,15 @@ unsigned long fw_platform_init(unsigned long arg0, unsigned long arg1,
 	root_offset = fdt_path_offset(fdt, "/");
 	if (root_offset < 0)
 		goto fail;
+
+	/*
+	 * SG2002 only has eight PMP entries. Keep OpenSBI firmware in a
+	 * single PMP region so the RTCSYS syscon used by the CV18xx reset
+	 * driver still fits in the root domain PMP layout.
+	 */
+	if (!fdt_node_check_compatible(fdt, root_offset, "sophgo,sg2002"))
+		generic_platform_ops.single_fw_region =
+			sophgo_sg2002_single_fw_region;
 
 	fdt_driver_init_by_offset(fdt, root_offset, platform_override_modules);
 
