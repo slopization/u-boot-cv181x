@@ -45,7 +45,11 @@ into `/boot/firmware/fip.bin`; board-specific u-boot-menu fragments and default
 DTB selections are unchanged. The build compiles vendored OpenSBI before U-Boot.
 Component versions are independent of generated CI snapshot package versions.
 
-Existing workflow callers are left for the coordinated CI migration. Shared CI,
-root documentation, publishing configuration and credentials were not changed
-by this split. Vendor blob redistribution terms remain unknown; see
-`debian/copyright` and the source README before redistributing firmware.
+Build and manual-publish callers live in the [source repository](../u-boot-cv181x/README.md),
+not here. The source build caller pins this recipe's full commit SHA; update it
+manually when changing the recipe. Shared CI `v2` is not published yet.
+
+Source-package creation and extraction passed locally. Firmware binary compilation
+was not tested because the host lacks `device-tree-compiler`,
+`gcc-riscv64-linux-gnu`, and `swig`. Vendor blob redistribution terms remain
+unknown; see [copyright](debian/copyright) before redistributing firmware.
