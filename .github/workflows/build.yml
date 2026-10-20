@@ -11,5 +11,5 @@ jobs:
     uses: slopization/debian-ci/.github/workflows/package.yml@v2
     with:
       recipe-repository: slopization/u-boot-cv181x-debian
-      recipe-sha: a712dd2b39e0b02d32beab41d7b8ef9c48b139f8
+      recipe-sha: c118c109d6f9d8901acd361671b0d86ff4d6b184
       suite: trixie
