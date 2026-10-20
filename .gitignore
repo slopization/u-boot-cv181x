@@ -11,6 +11,7 @@
 *.asn1.[ch]
 *.bin
 *.bin[_.]*
+!/firmware/assets/*.bin
 *.cfgout
 *.cover
 *.dtb
