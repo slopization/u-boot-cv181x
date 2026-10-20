@@ -1,7 +1,6 @@
 Source and recipe are separate Git repositories.
 
 Source: intended https://github.com/slopization/u-boot-cv181x.git, master
-Initial source commit: 72a958c09b5d16aaa7f7de1ae89d944a51af27ca
 Recipe: intended https://github.com/slopization/u-boot-cv181x-debian.git, main
 
 The source was recovered from the existing local upstream import

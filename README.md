@@ -3,8 +3,8 @@
 This repository retains its existing recipe path, `main` branch and Git history.
 It contains Debian packaging only. Firmware sources now live in the separate
 `slopization/u-boot-cv181x` repository, branch `master` (local sibling
-`../u-boot-cv181x`). Initial source commit:
-`72a958c09b5d16aaa7f7de1ae89d944a51af27ca`.
+[u-boot-cv181x](../u-boot-cv181x/README.md)). The triggering source commit
+selects the source version; the source caller pins the recipe commit.
 
 The source is one vendored tree: U-Boot v2026.04 at the root, OpenSBI v1.8.1
 under `opensbi/`, and board DTS inputs, FIP assembly tool and existing vendor
