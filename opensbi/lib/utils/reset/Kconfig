@@ -19,6 +19,11 @@ config FDT_RESET_GPIO
 	depends on FDT_GPIO
 	default n
 
+config FDT_RESET_CV18XX
+	bool "Cvitek CV18xx and Sophgo SG2000 FDT reset driver"
+	depends on FDT_REGMAP
+	default n
+
 config FDT_RESET_HTIF
 	bool "Host transfer interface (HTIF) FDT reset driver"
 	select SYS_HTIF
