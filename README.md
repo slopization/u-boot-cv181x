@@ -46,7 +46,9 @@ The GitHub App bridge observes pushes to `master` and version tags, then
 dispatches the recipe’s `build.yml` with this source repository, its exact SHA
 and optional raw tag. Publishing is a separate manual recipe workflow selecting
 a successful build artifact, without rebuilding.
-No remote was configured and nothing was published by the local split. The
-shared CI `v2` release and source repository must be published before remote CI
-can run. Source-package creation/extraction passed locally; firmware compilation
+The existing GitHub repository was renamed to `slopization/u-boot-cv181x` and
+configured as origin; no code was pushed. Its old combined history and this local
+source snapshot history must be reconciled before pushing, not implicitly
+force-pushed. Shared CI `v2`, the new recipe repo, and App installation still need
+activation. Source-package creation/extraction passed locally; firmware compilation
 still needs the recipe's cross-toolchain, device-tree compiler, and other dependencies.
