@@ -20,7 +20,7 @@ permissions:
 jobs:
   build:
     if: inputs.source-repository == 'slopization/u-boot-cv181x'
-    uses: slopization/debian-ci/.github/workflows/package.yml@v2
+    uses: slopization/debian-ci/.github/workflows/package.yml@v3
     with:
       source-repository: ${{ inputs.source-repository }}
       source-sha: ${{ inputs.source-sha }}
