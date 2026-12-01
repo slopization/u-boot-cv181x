@@ -1,6 +1,0 @@
-version=4
-# Advisory source tracking only; builds consume a checked-out immutable source SHA.
-# Initial split source: 72a958c09b5d16aaa7f7de1ae89d944a51af27ca
-# The source repository is intended for publication later; no remote was created.
-opts="mode=git,pgpmode=none,pretty=0.0~git%cd.%h" \
-  https://github.com/slopization/u-boot-cv181x.git heads/master
